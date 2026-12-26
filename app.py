@@ -42,6 +42,8 @@ except (ImportError, AttributeError):
 from persistence import LocalStore, MongoStore
 
 PROJECT_DIR = os.path.dirname(os.path.abspath(__file__))
+GLOBE_IMAGE_PATH = os.path.join(PROJECT_DIR, "assets", "earthscape-globe.png")
+GLOBE_IMAGE_AVAILABLE = os.path.isfile(GLOBE_IMAGE_PATH)
 mongo_uri = os.getenv("MONGODB_URI", "").strip()
 if mongo_uri:
     try:
@@ -56,7 +58,7 @@ STORE.initialize()
 
 st.set_page_config(
     page_title="EarthScape Climate Agency | Big Data Portal",
-    page_icon=os.path.join(PROJECT_DIR, "assets", "earthscape-globe.png"),
+    page_icon=GLOBE_IMAGE_PATH if GLOBE_IMAGE_AVAILABLE else "🌍",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -552,6 +554,50 @@ st.markdown("""
         70% { box-shadow: 0 0 0 7px rgba(80,242,179,0); }
         100% { box-shadow: 0 0 0 0 rgba(80,242,179,0); }
     }
+    .st-key-readme-empty-card {
+        background: rgba(9, 17, 36, .82);
+        border: 1px solid rgba(137,180,255,.26);
+        border-left: 3px solid #72A7FF;
+        border-radius: 4px;
+        padding: .85rem 1.1rem 1.8rem;
+        margin-top: .35rem;
+    }
+    .earthscape-readme-heading {
+        display: flex;
+        align-items: center;
+        gap: .52rem;
+        border-bottom: 1px solid rgba(137,180,255,.30);
+        padding: 0 0 .72rem;
+        color: #F0F4F8;
+        text-transform: uppercase;
+        letter-spacing: .08em;
+        font-size: .86rem;
+    }
+    .earthscape-readme-heading-icon {
+        color: #72A7FF;
+        font-size: 1.12rem;
+    }
+    .earthscape-readme-empty {
+        text-align: center;
+        padding: 2.1rem 1rem .45rem;
+    }
+    .earthscape-readme-book {
+        color: #C7D8F2;
+        font-family: Georgia, serif;
+        font-size: 2rem;
+        line-height: 1;
+        margin-bottom: .65rem;
+    }
+    .earthscape-readme-empty h3 {
+        color: #72A7FF;
+        margin: 0 0 .28rem;
+        font-size: 1.05rem;
+    }
+    .earthscape-readme-empty p {
+        color: #AAB8CF;
+        margin: 0;
+        font-size: .92rem;
+    }
     @media (max-width: 900px) {
         .earthscape-pulse { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .earthscape-command-strip { grid-template-columns: 1fr; }
@@ -912,6 +958,7 @@ def main_app():
             ":material/query_stats: ML predictive & anomaly models": "ML Predictive & Anomaly Models",
             ":material/crisis_alert: Threshold alerts & notifications": "Threshold Alerts & Notifications",
             ":material/monitor_heart: Cluster health & documentation": "Cluster Health & Documentation",
+            ":material/menu_book: README": "README",
             ":material/support_agent: Feedback & support desk": "Feedback & Support Desk",
         }
         selected_navigation = st.radio(
@@ -1105,11 +1152,17 @@ def main_app():
         """, unsafe_allow_html=True)
     with st.container(key="earthscape_command_header", horizontal=True, vertical_alignment="center", gap="medium"):
         with st.container(key="earthscape_header_icon", width="content"):
-            st.image(
-                os.path.join(PROJECT_DIR, "assets", "earthscape-globe.png"),
-                width=68,
-                alt="Earth globe",
-            )
+            if GLOBE_IMAGE_AVAILABLE:
+                try:
+                    st.image(
+                        GLOBE_IMAGE_PATH,
+                        width=68,
+                        alt="Earth globe",
+                    )
+                except Exception:
+                    st.markdown(":material/public:", unsafe_allow_html=False)
+            else:
+                st.markdown(":material/public:", unsafe_allow_html=False)
         st.markdown("""
         <div class="earthscape-header-copy">
             <div class="eyebrow">Earth observation command center · Live network</div>
@@ -1795,6 +1848,32 @@ def main_app():
             * **How do I upload new climate records?** Navigate to *HDFS Data Ingestion & Storage* (requires Administrator or Climate Analyst role) and upload a CSV/JSON file.
             * **How are anomalies calculated?** Our unsupervised Isolation Forest model isolates statistical outliers in multi-dimensional temperature and CO₂ space.
             """)
+
+    elif menu == "README":
+        with st.container(border=True, key="readme-empty-card"):
+            st.markdown(
+                '<div class="earthscape-readme-heading">'
+                '<span class="earthscape-readme-heading-icon">▣</span>'
+                '<strong>README</strong>'
+                "</div>",
+                unsafe_allow_html=True,
+            )
+            st.markdown(
+                '<div class="earthscape-readme-empty">'
+                '<div class="earthscape-readme-book" aria-hidden="true">▱</div>'
+                '<h3>Add a README</h3>'
+                '<p>Help people interested in this project understand your project.</p>'
+                "</div>",
+                unsafe_allow_html=True,
+            )
+            left, center, right = st.columns([1, 1, 1])
+            with center:
+                st.link_button(
+                    "Add a README",
+                    "app/static/README.md",
+                    icon=":material/add:",
+                    width="stretch",
+                )
 
     elif menu == "Feedback & Support Desk":
         st.subheader("💬 EarthScape Technical Support & Stakeholder Feedback")
